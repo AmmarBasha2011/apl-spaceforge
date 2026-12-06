@@ -1,0 +1,266 @@
+"""مولّد تلقائياً — مكتبة spaceforge لـ APL.
+
+مكتبة spaceforge للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية spaceforge، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+SPACEFORGE_FUNCS = {
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين": "spaceforge.plugin.SpaceforgePlugin",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_أضف_إلى_بوليسي_ينبوت": "spaceforge.plugin.SpaceforgePlugin.add_to_policy_input",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_بعد_ابلي": "spaceforge.plugin.SpaceforgePlugin.after_apply",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_بعد_بلان": "spaceforge.plugin.SpaceforgePlugin.after_plan",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_بعد_بيرفورم": "spaceforge.plugin.SpaceforgePlugin.after_perform",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_بعد_ديستروي": "spaceforge.plugin.SpaceforgePlugin.after_destroy",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_بعد_شغّل": "spaceforge.plugin.SpaceforgePlugin.after_run",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_بعد_ينيت": "spaceforge.plugin.SpaceforgePlugin.after_init",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_جلب_بلان_جسون": "spaceforge.plugin.SpaceforgePlugin.get_plan_json",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_جلب_حالة_قبل_جسون": "spaceforge.plugin.SpaceforgePlugin.get_state_before_json",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_سيند_ماركدون": "spaceforge.plugin.SpaceforgePlugin.send_markdown",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_شغّل_كلي": "spaceforge.plugin.SpaceforgePlugin.run_cli",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_قبل_ابلي": "spaceforge.plugin.SpaceforgePlugin.before_apply",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_قبل_بلان": "spaceforge.plugin.SpaceforgePlugin.before_plan",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_قبل_بيرفورم": "spaceforge.plugin.SpaceforgePlugin.before_perform",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_قبل_ديستروي": "spaceforge.plugin.SpaceforgePlugin.before_destroy",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_قبل_ينيت": "spaceforge.plugin.SpaceforgePlugin.before_init",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_كويري_ابي": "spaceforge.plugin.SpaceforgePlugin.query_api",
+    "سباسيفورج_بلوجين_سباسيفورج_بلوجين_وس_وسير_توكين": "spaceforge.plugin.SpaceforgePlugin.use_user_token",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_API": "spaceforge.test_plugin.TestSpaceforgePluginAPI",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_API_تيست_شاولد_ماك_سوكسيسفول_ابي_ريكويست_ويث_كوريكت_فورمات": "spaceforge.test_plugin.TestSpaceforgePluginAPI.test_should_make_successful_api_request_with_correct_format",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_API_تيست_شاولد_يكسيت_ويث_خطأ_وهين_ابي_ديسابليد": "spaceforge.test_plugin.TestSpaceforgePluginAPI.test_should_exit_with_error_when_api_disabled",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_API_تيست_كويري_ابي_ويث_فاريابليس": "spaceforge.test_plugin.TestSpaceforgePluginAPI.test_query_api_with_variables",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_API_تيست_كويري_ابي_ويث_يرورس": "spaceforge.test_plugin.TestSpaceforgePluginAPI.test_query_api_with_errors",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_CLI": "spaceforge.test_plugin.TestSpaceforgePluginCLI",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_CLI_تيست_شاولد_سجل_خطأ_وهين_كلي_كوماند_فيلس": "spaceforge.test_plugin.TestSpaceforgePluginCLI.test_should_log_error_when_cli_command_fails",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_CLI_تيست_شاولد_يكسيكوت_كلي_كوماند_اند_سجل_اوتبوت_عند_سوكسيس": "spaceforge.test_plugin.TestSpaceforgePluginCLI.test_should_execute_cli_command_and_log_output_on_success",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_CLI_تيست_شغّل_كلي_ويث_مولتيبل_ارجس": "spaceforge.test_plugin.TestSpaceforgePluginCLI.test_run_cli_with_multiple_args",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_تسجيل": "spaceforge.test_plugin.TestSpaceforgePluginLogging",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_تسجيل_تيست_شاولد_تضمين_شغّل_يد_ين_سجل_فورمات": "spaceforge.test_plugin.TestSpaceforgePluginLogging.test_should_include_run_id_in_log_format",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_تسجيل_تيست_شاولد_كونفيجور_لوجير_ويث_كوريكت_اسم_اند_ليفيل": "spaceforge.test_plugin.TestSpaceforgePluginLogging.test_should_configure_logger_with_correct_name_and_level",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_تسجيل_تيست_شاولد_ينابل_ديبوج_تسجيل_وهين_ديبوج_ينف_ضبط": "spaceforge.test_plugin.TestSpaceforgePluginLogging.test_should_enable_debug_logging_when_debug_env_set",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_تسجيل_تيست_لوجير_كولور_فورماتينج": "spaceforge.test_plugin.TestSpaceforgePluginLogging.test_logger_color_formatting",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_ينيتياليزاتيون": "spaceforge.test_plugin.TestSpaceforgePluginInitialization",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_ينيتياليزاتيون_تيست_شاولد_ديسابل_ابي_وهين_دومين_يملك_نو_هتبس_بريفيكس": "spaceforge.test_plugin.TestSpaceforgePluginInitialization.test_should_disable_api_when_domain_has_no_https_prefix",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_ينيتياليزاتيون_تيست_شاولد_ديسابل_ابي_وهين_فقط_توكين_بروفيديد": "spaceforge.test_plugin.TestSpaceforgePluginInitialization.test_should_disable_api_when_only_token_provided",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_ينيتياليزاتيون_تيست_شاولد_ديسابل_ابي_وهين_فقط_دومين_بروفيديد": "spaceforge.test_plugin.TestSpaceforgePluginInitialization.test_should_disable_api_when_only_domain_provided",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_ينيتياليزاتيون_تيست_شاولد_نورماليز_دومين_ويث_تريلينج_سلاش": "spaceforge.test_plugin.TestSpaceforgePluginInitialization.test_should_normalize_domain_with_trailing_slash",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_ينيتياليزاتيون_تيست_شاولد_ينابل_ابي_وهين_فاليد_كريدينتيالس_بروفيديد": "spaceforge.test_plugin.TestSpaceforgePluginInitialization.test_should_enable_api_when_valid_credentials_provided",
+    "سباسيفورج_تيست_بلوجين_تيست_سباسيفورج_بلوجين_ينيتياليزاتيون_تيست_شاولد_ينيتياليز_ويث_ديفاولتس_وهين_نو_ينفيرونمينت_ضبط": "spaceforge.test_plugin.TestSpaceforgePluginInitialization.test_should_initialize_with_defaults_when_no_environment_set",
+    "سباسيفورج_تيست_بلوجين_ملف_وبيراتيونس_تيست_سباسيفورج_بلوجين_ملف_وبيراتيونس": "spaceforge.test_plugin_file_operations.TestSpaceforgePluginFileOperations",
+    "سباسيفورج_تيست_بلوجين_ملف_وبيراتيونس_تيست_سباسيفورج_بلوجين_ملف_وبيراتيونس_تيست_شاولد_ريتورن_بلان_بيانات_وهين_بلان_ملف_يكسيستس": "spaceforge.test_plugin_file_operations.TestSpaceforgePluginFileOperations.test_should_return_plan_data_when_plan_file_exists",
+    "سباسيفورج_تيست_بلوجين_ملف_وبيراتيونس_تيست_سباسيفورج_بلوجين_ملف_وبيراتيونس_تيست_شاولد_ريتورن_حالة_بيانات_وهين_حالة_ملف_يكسيستس": "spaceforge.test_plugin_file_operations.TestSpaceforgePluginFileOperations.test_should_return_state_data_when_state_file_exists",
+    "سباسيفورج_تيست_بلوجين_ملف_وبيراتيونس_تيست_سباسيفورج_بلوجين_ملف_وبيراتيونس_تيست_شاولد_ريتورن_لاشيء_اند_سجل_خطأ_وهين_بلان_ملف_ميسينج": "spaceforge.test_plugin_file_operations.TestSpaceforgePluginFileOperations.test_should_return_none_and_log_error_when_plan_file_missing",
+    "سباسيفورج_تيست_بلوجين_ملف_وبيراتيونس_تيست_سباسيفورج_بلوجين_ملف_وبيراتيونس_تيست_شاولد_ريتورن_لاشيء_اند_سجل_خطأ_وهين_حالة_ملف_ميسينج": "spaceforge.test_plugin_file_operations.TestSpaceforgePluginFileOperations.test_should_return_none_and_log_error_when_state_file_missing",
+    "سباسيفورج_تيست_بلوجين_ملف_وبيراتيونس_تيست_سباسيفورج_بلوجين_ملف_وبيراتيونس_تيست_شاولد_ريس_جسون_ديكود_خطأ_وهين_بلان_ملف_ينفاليد": "spaceforge.test_plugin_file_operations.TestSpaceforgePluginFileOperations.test_should_raise_json_decode_error_when_plan_file_invalid",
+    "سباسيفورج_تيست_بلوجين_ملف_وبيراتيونس_تيست_سباسيفورج_بلوجين_ملف_وبيراتيونس_تيست_كوستوم_بوليسي_ينبوت": "spaceforge.test_plugin_file_operations.TestSpaceforgePluginFileOperations.test_custom_policy_input",
+    "سباسيفورج_تيست_بلوجين_هوكس_تيست_سباسيفورج_بلوجين_هوكس": "spaceforge.test_plugin_hooks.TestSpaceforgePluginHooks",
+    "سباسيفورج_تيست_بلوجين_هوكس_تيست_سباسيفورج_بلوجين_هوكس_تيست_شاولد_بروفيد_كل_يكسبيكتيد_هوك_ميثودس": "spaceforge.test_plugin_hooks.TestSpaceforgePluginHooks.test_should_provide_all_expected_hook_methods",
+    "سباسيفورج_تيست_بلوجين_ينهيريتانك_تيست_سباسيفورج_بلوجين_ينهيريتانك": "spaceforge.test_plugin_inheritance.TestSpaceforgePluginInheritance",
+    "سباسيفورج_تيست_بلوجين_ينهيريتانك_تيست_سباسيفورج_بلوجين_ينهيريتانك_تيست_شاولد_سوبورت_كوستوم_بلوجين_ويث_ميتاداتا": "spaceforge.test_plugin_inheritance.TestSpaceforgePluginInheritance.test_should_support_custom_plugin_with_metadata",
+    "سباسيفورج_تيست_بلوجين_ينهيريتانك_تيست_سباسيفورج_بلوجين_ينهيريتانك_تيست_شاولد_سوبورت_كومبليكس_ينيتياليزاتيون_لوجيك": "spaceforge.test_plugin_inheritance.TestSpaceforgePluginInheritance.test_should_support_complex_initialization_logic",
+    "سباسيفورج_تيست_بلوجين_ينهيريتانك_تيست_سباسيفورج_بلوجين_ينهيريتانك_تيست_شاولد_سوبورت_ينفيرونمينت_فاريابل_اكسيس_ين_كوستوم_بلوجينس": "spaceforge.test_plugin_inheritance.TestSpaceforgePluginInheritance.test_should_support_environment_variable_access_in_custom_plugins",
+    "سباسيفورج_تيست_بلوجين_ينهيريتانك_تيست_سباسيفورج_بلوجين_ينهيريتانك_تيست_شاولد_شار_لوجير_ينستانسيس_اكروس_بلوجين_ينستانسيس": "spaceforge.test_plugin_inheritance.TestSpaceforgePluginInheritance.test_should_share_logger_instances_across_plugin_instances",
+    "سباسيفورج_تيست_جينيراتور_باراميتيرس_تيست_بلوجين_جينيراتور_باراميتيرس": "spaceforge.test_generator_parameters.TestPluginGeneratorParameters",
+    "سباسيفورج_تيست_جينيراتور_باراميتيرس_تيست_بلوجين_جينيراتور_باراميتيرس_تيست_شاولد_ريتورن_لاشيء_وهين_نو_باراميتيرس_ديفينيد": "spaceforge.test_generator_parameters.TestPluginGeneratorParameters.test_should_return_none_when_no_parameters_defined",
+    "سباسيفورج_تيست_جينيراتور_باراميتيرس_تيست_بلوجين_جينيراتور_باراميتيرس_تيست_شاولد_يكستراكت_باراميتيرس_وهين_ديفينيد": "spaceforge.test_generator_parameters.TestPluginGeneratorParameters.test_should_extract_parameters_when_defined",
+    "سباسيفورج_تيست_جينيراتور_بلوجين_يكسامبل": "spaceforge.test_generator.PluginExample",
+    "سباسيفورج_تيست_جينيراتور_بلوجين_يكسامبل_بعد_بلان": "spaceforge.test_generator.PluginExample.after_plan",
+    "سباسيفورج_تيست_جينيراتور_بلوجين_يكسامبل_قبل_ابلي": "spaceforge.test_generator.PluginExample.before_apply",
+    "سباسيفورج_تيست_جينيراتور_بيناريس_تيست_بلوجين_جينيراتور_بيناريس": "spaceforge.test_generator_binaries.TestPluginGeneratorBinaries",
+    "سباسيفورج_تيست_جينيراتور_بيناريس_تيست_بلوجين_جينيراتور_بيناريس_تيست_شاولد_جينيرات_بيناري_ينستال_كوماند_فور_مولتي_ارتش": "spaceforge.test_generator_binaries.TestPluginGeneratorBinaries.test_should_generate_binary_install_command_for_multi_arch",
+    "سباسيفورج_تيست_جينيراتور_بيناريس_تيست_بلوجين_جينيراتور_بيناريس_تيست_شاولد_ريتورن_لاشيء_وهين_نو_بيناريس_ديفينيد": "spaceforge.test_generator_binaries.TestPluginGeneratorBinaries.test_should_return_none_when_no_binaries_defined",
+    "سباسيفورج_تيست_جينيراتور_بيناريس_تيست_بلوجين_جينيراتور_بيناريس_تيست_شاولد_ريس_خطأ_وهين_بيناري_يملك_نو_دونلود_ورلس": "spaceforge.test_generator_binaries.TestPluginGeneratorBinaries.test_should_raise_error_when_binary_has_no_download_urls",
+    "سباسيفورج_تيست_جينيراتور_بيناريس_تيست_بلوجين_جينيراتور_بيناريس_تيست_شاولد_نوت_أضف_كوماندس_وهين_نو_بيناريس": "spaceforge.test_generator_binaries.TestPluginGeneratorBinaries.test_should_not_add_commands_when_no_binaries",
+    "سباسيفورج_تيست_جينيراتور_بيناريس_تيست_بلوجين_جينيراتور_بيناريس_تيست_شاولد_هاندل_سينجل_ارتشيتيكتور_بيناري": "spaceforge.test_generator_binaries.TestPluginGeneratorBinaries.test_should_handle_single_architecture_binary",
+    "سباسيفورج_تيست_جينيراتور_بيناريس_تيست_بلوجين_جينيراتور_بيناريس_تيست_شاولد_يكستراكت_بيناريس_وهين_ديفينيد": "spaceforge.test_generator_binaries.TestPluginGeneratorBinaries.test_should_extract_binaries_when_defined",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور": "spaceforge.test_generator.TestPluginGenerator",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيردون_ميثود": "spaceforge.test_generator.TestPluginGenerator.teardown_method",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_اكتب_يامل": "spaceforge.test_generator.TestPluginGenerator.test_write_yaml",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_بلوجين_جينيراتور_ينيت": "spaceforge.test_generator.TestPluginGenerator.test_plugin_generator_init",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_بلوجين_جينيراتور_ينيت_ديفاولتس": "spaceforge.test_generator.TestPluginGenerator.test_plugin_generator_init_defaults",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_افيلابل_هوكس": "spaceforge.test_generator.TestPluginGenerator.test_get_available_hooks",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_افيلابل_هوكس_نو_وفيريديس": "spaceforge.test_generator.TestPluginGenerator.test_get_available_hooks_no_overrides",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_باراميتيرس": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_parameters",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_باراميتيرس_لاشيء": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_parameters_none",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_بوليسيس": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_policies",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_بيناريس": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_binaries",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_بيناريس_لاشيء": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_binaries_none",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_كونتيكستس_باسيك": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_contexts_basic",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_كونتيكستس_ويث_ريكويريمينتس": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_contexts_with_requirements",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_ميتاداتا_كلاس_اسم_فالباك": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_metadata_class_name_fallback",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_ميتاداتا_ويث_ديفاولتس": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_metadata_with_defaults",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_ميتاداتا_ويث_كل_اتريبوتيس": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_metadata_with_all_attributes",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جلب_بلوجين_ويبهوكس": "spaceforge.test_generator.TestPluginGenerator.test_get_plugin_webhooks",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جينيرات": "spaceforge.test_generator.TestPluginGenerator.test_generate",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جينيرات_بيناري_ينستال_كوماند": "spaceforge.test_generator.TestPluginGenerator.test_generate_binary_install_command",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جينيرات_بيناري_ينستال_كوماند_ميسينج_ورلس": "spaceforge.test_generator.TestPluginGenerator.test_generate_binary_install_command_missing_urls",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جينيرات_بيناري_ينستال_كوماند_نو_بيناريس": "spaceforge.test_generator.TestPluginGenerator.test_generate_binary_install_command_no_binaries",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_جينيرات_مانيفيست": "spaceforge.test_generator.TestPluginGenerator.test_generate_manifest",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_حمّل_بلوجين_سبيك_لاشيء": "spaceforge.test_generator.TestPluginGenerator.test_load_plugin_spec_none",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_حمّل_بلوجين_سوكسيس": "spaceforge.test_generator.TestPluginGenerator.test_load_plugin_success",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_حمّل_بلوجين_ملف_نوت_فاوند": "spaceforge.test_generator.TestPluginGenerator.test_load_plugin_file_not_found",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_حمّل_بلوجين_نو_سباسيبي_سوبكلاس": "spaceforge.test_generator.TestPluginGenerator.test_load_plugin_no_spacepy_subclass",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_حمّل_بلوجين_ينفاليد_مودول": "spaceforge.test_generator.TestPluginGenerator.test_load_plugin_invalid_module",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_تيست_ينتيجراتيون_فول_وركفلو": "spaceforge.test_generator.TestPluginGenerator.test_integration_full_workflow",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_سيتوب_ميثود": "spaceforge.test_generator.TestPluginGenerator.setup_method",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_يدج_كاسيس": "spaceforge.test_generator.TestPluginGeneratorEdgeCases",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_يدج_كاسيس_تيست_باراميتيرس_اند_فاريابليس_يد_جينيراتيون": "spaceforge.test_generator.TestPluginGeneratorEdgeCases.test_parameters_and_variables_id_generation",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_يدج_كاسيس_تيست_بلوجين_كلاس_اسم_ويث_بلوجين_سوفيكس": "spaceforge.test_generator.TestPluginGeneratorEdgeCases.test_plugin_class_name_with_plugin_suffix",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_يدج_كاسيس_تيست_بلوجين_ويث_دوكسترينج_مولتيلين": "spaceforge.test_generator.TestPluginGeneratorEdgeCases.test_plugin_with_docstring_multiline",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_يدج_كاسيس_تيست_بيناري_ينستال_سينجل_ارتش": "spaceforge.test_generator.TestPluginGeneratorEdgeCases.test_binary_install_single_arch",
+    "سباسيفورج_تيست_جينيراتور_تيست_بلوجين_جينيراتور_يدج_كاسيس_تيست_كونتيكست_ميرجينج_ويث_يكسيستينج": "spaceforge.test_generator.TestPluginGeneratorEdgeCases.test_context_merging_with_existing",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_لودينج": "spaceforge.test_generator_core.TestPluginGeneratorLoading",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_لودينج_تيست_شاولد_حمّل_بلوجين_سوكسيسفولي_وهين_فاليد_ملف_بروفيديد": "spaceforge.test_generator_core.TestPluginGeneratorLoading.test_should_load_plugin_successfully_when_valid_file_provided",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_لودينج_تيست_شاولد_ريس_استثناء_وهين_بلوجين_ملف_يملك_سينتاكس_يرورس": "spaceforge.test_generator_core.TestPluginGeneratorLoading.test_should_raise_exception_when_plugin_file_has_syntax_errors",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_لودينج_تيست_شاولد_ريس_قيمة_خطأ_وهين_نو_سباسيفورج_بلوجين_فاوند": "spaceforge.test_generator_core.TestPluginGeneratorLoading.test_should_raise_value_error_when_no_spaceforge_plugin_found",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_لودينج_تيست_شاولد_ريس_ملف_نوت_فاوند_وهين_بلوجين_ملف_ميسينج": "spaceforge.test_generator_core.TestPluginGeneratorLoading.test_should_raise_file_not_found_when_plugin_file_missing",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_لودينج_تيست_شاولد_ريس_يمبورت_خطأ_وهين_سبيك_هل_لاشيء": "spaceforge.test_generator_core.TestPluginGeneratorLoading.test_should_raise_import_error_when_spec_is_none",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_ميتاداتا": "spaceforge.test_generator_core.TestPluginGeneratorMetadata",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_ميتاداتا_تيست_شاولد_جينيرات_اسم_فروم_كلاس_اسم_وهين_بلوجين_اسم_ميسينج": "spaceforge.test_generator_core.TestPluginGeneratorMetadata.test_should_generate_name_from_class_name_when_plugin_name_missing",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_ميتاداتا_تيست_شاولد_وس_ديفاولتس_وهين_ميتاداتا_اتريبوتيس_ميسينج": "spaceforge.test_generator_core.TestPluginGeneratorMetadata.test_should_use_defaults_when_metadata_attributes_missing",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_ميتاداتا_تيست_شاولد_يكستراكت_كومبليت_ميتاداتا_وهين_كل_اتريبوتيس_بريسينت": "spaceforge.test_generator_core.TestPluginGeneratorMetadata.test_should_extract_complete_metadata_when_all_attributes_present",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_ينيتياليزاتيون": "spaceforge.test_generator_core.TestPluginGeneratorInitialization",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_ينيتياليزاتيون_تيست_شاولد_وس_ديفاولتس_وهين_نو_باثس_بروفيديد": "spaceforge.test_generator_core.TestPluginGeneratorInitialization.test_should_use_defaults_when_no_paths_provided",
+    "سباسيفورج_تيست_جينيراتور_كور_تيست_بلوجين_جينيراتور_ينيتياليزاتيون_تيست_شاولد_ينيتياليز_ويث_كوستوم_باثس": "spaceforge.test_generator_core.TestPluginGeneratorInitialization.test_should_initialize_with_custom_paths",
+    "سباسيفورج_تيست_جينيراتور_هوكس_تيست_بلوجين_جينيراتور_هوكس": "spaceforge.test_generator_hooks.TestPluginGeneratorHooks",
+    "سباسيفورج_تيست_جينيراتور_هوكس_تيست_بلوجين_جينيراتور_هوكس_تيست_شاولد_ديتيكت_وفيريدين_هوك_ميثودس": "spaceforge.test_generator_hooks.TestPluginGeneratorHooks.test_should_detect_overridden_hook_methods",
+    "سباسيفورج_تيست_جينيراتور_هوكس_تيست_بلوجين_جينيراتور_هوكس_تيست_شاولد_ريتورن_يمبتي_قائمة_وهين_نو_هوكس_وفيريدين": "spaceforge.test_generator_hooks.TestPluginGeneratorHooks.test_should_return_empty_list_when_no_hooks_overridden",
+    "سباسيفورج_تيست_جينيراتور_هوكس_تيست_بلوجين_جينيراتور_هوكس_تيست_كونتيكستس_شاولد_نوت_هاف_دوبليكاتيس_بيب_ينستال_ين_هوكس": "spaceforge.test_generator_hooks.TestPluginGeneratorHooks.test_contexts_should_not_have_duplicates_pip_install_in_hooks",
+    "سباسيفورج_تيست_جينيراتور_هوكس_تيست_هوك_سكريبت_رونس_بلوجين_فروم_هوك_كود_ويثاوت_بروجيكت_روت": "spaceforge.test_generator_hooks.test_hook_script_runs_plugin_from_hook_cwd_without_project_root",
+    "سباسيفورج_تيست_رونير_بلوجين_فور_تيستينج": "spaceforge.test_runner.PluginForTesting",
+    "سباسيفورج_تيست_رونير_بلوجين_فور_تيستينج_بعد_بلان": "spaceforge.test_runner.PluginForTesting.after_plan",
+    "سباسيفورج_تيست_رونير_بلوجين_فور_تيستينج_فيلينج_هوك": "spaceforge.test_runner.PluginForTesting.failing_hook",
+    "سباسيفورج_تيست_رونير_بلوجين_فور_تيستينج_قبل_ابلي": "spaceforge.test_runner.PluginForTesting.before_apply",
+    "سباسيفورج_تيست_رونير_بلوجين_فور_تيستينج_نوت_ا_ميثود": "spaceforge.test_runner.PluginForTesting.not_a_method",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير": "spaceforge.test_runner.TestPluginRunner",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيردون_ميثود": "spaceforge.test_runner.TestPluginRunner.teardown_method",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_بلوجين_رونير_ينيت": "spaceforge.test_runner.TestPluginRunner.test_plugin_runner_init",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_بلوجين_رونير_ينيت_ديفاولتس": "spaceforge.test_runner.TestPluginRunner.test_plugin_runner_init_defaults",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_حمّل_بلوجين_سبيك_لاشيء": "spaceforge.test_runner.TestPluginRunner.test_load_plugin_spec_none",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_حمّل_بلوجين_سوكسيس": "spaceforge.test_runner.TestPluginRunner.test_load_plugin_success",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_حمّل_بلوجين_ملف_نوت_فاوند": "spaceforge.test_runner.TestPluginRunner.test_load_plugin_file_not_found",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_حمّل_بلوجين_نو_سباسيبي_سوبكلاس": "spaceforge.test_runner.TestPluginRunner.test_load_plugin_no_spacepy_subclass",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_حمّل_بلوجين_ينفاليد_مودول": "spaceforge.test_runner.TestPluginRunner.test_load_plugin_invalid_module",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_شغّل_هوك_سوكسيس": "spaceforge.test_runner.TestPluginRunner.test_run_hook_success",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_شغّل_هوك_لودس_بلوجين_يف_نيديد": "spaceforge.test_runner.TestPluginRunner.test_run_hook_loads_plugin_if_needed",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_شغّل_هوك_مولتيبل_هوكس": "spaceforge.test_runner.TestPluginRunner.test_run_hook_multiple_hooks",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_شغّل_هوك_نوت_فاوند": "spaceforge.test_runner.TestPluginRunner.test_run_hook_not_found",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_شغّل_هوك_نوت_كالابل": "spaceforge.test_runner.TestPluginRunner.test_run_hook_not_callable",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_شغّل_هوك_ويث_استثناء": "spaceforge.test_runner.TestPluginRunner.test_run_hook_with_exception",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_تيست_ينتيجراتيون_فول_وركفلو": "spaceforge.test_runner.TestPluginRunner.test_integration_full_workflow",
+    "سباسيفورج_تيست_رونير_تيست_بلوجين_رونير_سيتوب_ميثود": "spaceforge.test_runner.TestPluginRunner.setup_method",
+    "سباسيفورج_تيست_رونير_تيست_رونير_كوماند": "spaceforge.test_runner.TestRunnerCommand",
+    "سباسيفورج_تيست_رونير_تيست_رونير_كوماند_تيردون_ميثود": "spaceforge.test_runner.TestRunnerCommand.teardown_method",
+    "سباسيفورج_تيست_رونير_تيست_رونير_كوماند_تيست_شغّل_كوماند": "spaceforge.test_runner.TestRunnerCommand.test_run_command",
+    "سباسيفورج_تيست_رونير_تيست_رونير_كوماند_تيست_شغّل_كوماند_افتراضي_بلوجين_ملف": "spaceforge.test_runner.TestRunnerCommand.test_run_command_default_plugin_file",
+    "سباسيفورج_تيست_رونير_تيست_رونير_كوماند_سيتوب_ميثود": "spaceforge.test_runner.TestRunnerCommand.setup_method",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس": "spaceforge.test_runner.TestRunnerEdgeCases",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس_تيردون_ميثود": "spaceforge.test_runner.TestRunnerEdgeCases.teardown_method",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس_تيست_بلوجين_لودينج_ويث_يمبورت_يرورس": "spaceforge.test_runner.TestRunnerEdgeCases.test_plugin_loading_with_import_errors",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس_تيست_بلوجين_ويث_مولتيبل_سوبكلاسيس": "spaceforge.test_runner.TestRunnerEdgeCases.test_plugin_with_multiple_subclasses",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس_تيست_بلوجين_ويث_ينهيريتانك_هيرارتشي": "spaceforge.test_runner.TestRunnerEdgeCases.test_plugin_with_inheritance_hierarchy",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس_تيست_شغّل_هوك_بريسيرفيس_بلوجين_حالة": "spaceforge.test_runner.TestRunnerEdgeCases.test_run_hook_preserves_plugin_state",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس_تيست_هوك_ويث_ارجومينتس_فيلس_جراسيفولي": "spaceforge.test_runner.TestRunnerEdgeCases.test_hook_with_arguments_fails_gracefully",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس_تيست_هوك_يكسيكوتيون_ويث_ريتورن_قيمة": "spaceforge.test_runner.TestRunnerEdgeCases.test_hook_execution_with_return_value",
+    "سباسيفورج_تيست_رونير_تيست_رونير_يدج_كاسيس_سيتوب_ميثود": "spaceforge.test_runner.TestRunnerEdgeCases.setup_method",
+    "سباسيفورج_تيست_رونير_تيست_مين_فونكتيون": "spaceforge.test_runner.TestMainFunction",
+    "سباسيفورج_تيست_رونير_تيست_مين_فونكتيون_تيردون_ميثود": "spaceforge.test_runner.TestMainFunction.teardown_method",
+    "سباسيفورج_تيست_رونير_تيست_مين_فونكتيون_سيتوب_ميثود": "spaceforge.test_runner.TestMainFunction.setup_method",
+    "سباسيفورج_تيست_رونير_كلي_تيست_رونير_كليك_كوماند": "spaceforge.test_runner_cli.TestRunnerClickCommand",
+    "سباسيفورج_تيست_رونير_كلي_تيست_رونير_كليك_كوماند_تيست_شاولد_وس_كوستوم_بلوجين_ملف_وهين_سبيسيفيد": "spaceforge.test_runner_cli.TestRunnerClickCommand.test_should_use_custom_plugin_file_when_specified",
+    "سباسيفورج_تيست_رونير_كلي_تيست_رونير_كليك_كوماند_تيست_شاولد_يكسيكوت_هوك_فيا_كليك_كوماند": "spaceforge.test_runner_cli.TestRunnerClickCommand.test_should_execute_hook_via_click_command",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_لودينج": "spaceforge.test_runner_core.TestPluginRunnerLoading",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_لودينج_تيست_شاولد_حمّل_بلوجين_سوكسيسفولي_وهين_فاليد_ملف_بروفيديد": "spaceforge.test_runner_core.TestPluginRunnerLoading.test_should_load_plugin_successfully_when_valid_file_provided",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_لودينج_تيست_شاولد_ريس_استثناء_وهين_بلوجين_ملف_يملك_سينتاكس_يرورس": "spaceforge.test_runner_core.TestPluginRunnerLoading.test_should_raise_exception_when_plugin_file_has_syntax_errors",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_لودينج_تيست_شاولد_ريس_قيمة_خطأ_وهين_نو_سباسيفورج_بلوجين_فاوند": "spaceforge.test_runner_core.TestPluginRunnerLoading.test_should_raise_value_error_when_no_spaceforge_plugin_found",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_لودينج_تيست_شاولد_ريس_ملف_نوت_فاوند_وهين_بلوجين_ملف_ميسينج": "spaceforge.test_runner_core.TestPluginRunnerLoading.test_should_raise_file_not_found_when_plugin_file_missing",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_لودينج_تيست_شاولد_ريس_يمبورت_خطأ_وهين_سبيك_هل_لاشيء": "spaceforge.test_runner_core.TestPluginRunnerLoading.test_should_raise_import_error_when_spec_is_none",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_ينيتياليزاتيون": "spaceforge.test_runner_core.TestPluginRunnerInitialization",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_ينيتياليزاتيون_تيست_شاولد_وس_افتراضي_بلوجين_مسار_وهين_لاشيء_بروفيديد": "spaceforge.test_runner_core.TestPluginRunnerInitialization.test_should_use_default_plugin_path_when_none_provided",
+    "سباسيفورج_تيست_رونير_كور_تيست_بلوجين_رونير_ينيتياليزاتيون_تيست_شاولد_ينيتياليز_ويث_كوستوم_بلوجين_مسار": "spaceforge.test_runner_core.TestPluginRunnerInitialization.test_should_initialize_with_custom_plugin_path",
+    "سباسيفورج_تيست_رونير_كور_رونير_تيست_بلوجين": "spaceforge.test_runner_core.RunnerTestPlugin",
+    "سباسيفورج_تيست_رونير_كور_رونير_تيست_بلوجين_بعد_بلان": "spaceforge.test_runner_core.RunnerTestPlugin.after_plan",
+    "سباسيفورج_تيست_رونير_كور_رونير_تيست_بلوجين_خطأ_هوك": "spaceforge.test_runner_core.RunnerTestPlugin.error_hook",
+    "سباسيفورج_تيست_رونير_كور_رونير_تيست_بلوجين_قبل_ابلي": "spaceforge.test_runner_core.RunnerTestPlugin.before_apply",
+    "سباسيفورج_تيست_رونير_يكسيكوتيون_تيست_بلوجين_رونير_يكسيكوتيون": "spaceforge.test_runner_execution.TestPluginRunnerExecution",
+    "سباسيفورج_تيست_رونير_يكسيكوتيون_تيست_بلوجين_رونير_يكسيكوتيون_تيست_شاولد_برينت_خطأ_اند_ريريس_وهين_هوك_يكسيكوتيون_فيلس": "spaceforge.test_runner_execution.TestPluginRunnerExecution.test_should_print_error_and_reraise_when_hook_execution_fails",
+    "سباسيفورج_تيست_رونير_يكسيكوتيون_تيست_بلوجين_رونير_يكسيكوتيون_تيست_شاولد_برينت_خطأ_وهين_هوك_ميثود_نوت_فاوند": "spaceforge.test_runner_execution.TestPluginRunnerExecution.test_should_print_error_when_hook_method_not_found",
+    "سباسيفورج_تيست_رونير_يكسيكوتيون_تيست_بلوجين_رونير_يكسيكوتيون_تيست_شاولد_برينت_خطأ_وهين_هوك_يكسيستس_بوت_نوت_كالابل": "spaceforge.test_runner_execution.TestPluginRunnerExecution.test_should_print_error_when_hook_exists_but_not_callable",
+    "سباسيفورج_تيست_رونير_يكسيكوتيون_تيست_بلوجين_رونير_يكسيكوتيون_تيست_شاولد_حمّل_بلوجين_اوتوماتيكالي_وهين_نوت_الريدي_لوديد": "spaceforge.test_runner_execution.TestPluginRunnerExecution.test_should_load_plugin_automatically_when_not_already_loaded",
+    "سباسيفورج_تيست_رونير_يكسيكوتيون_تيست_بلوجين_رونير_يكسيكوتيون_تيست_شاولد_يكسيكوت_مولتيبل_هوكس_مينتينينج_حالة": "spaceforge.test_runner_execution.TestPluginRunnerExecution.test_should_execute_multiple_hooks_maintaining_state",
+    "سباسيفورج_تيست_رونير_يكسيكوتيون_تيست_بلوجين_رونير_يكسيكوتيون_تيست_شاولد_يكسيكوت_هوك_اند_سجل_سوكسيس_وهين_هوك_يكسيستس": "spaceforge.test_runner_execution.TestPluginRunnerExecution.test_should_execute_hook_and_log_success_when_hook_exists",
+    "سباسيفورج_تيست_كلس_تيست_باراميتير_نوع_فاليداتيون_بولين_ينفاليد": "spaceforge.test_cls.test_parameter_type_validation_boolean_invalid",
+    "سباسيفورج_تيست_كلس_تيست_باراميتير_نوع_فاليداتيون_رقم_فاليد": "spaceforge.test_cls.test_parameter_type_validation_number_valid",
+    "سباسيفورج_تيست_كلس_تيست_باراميتير_نوع_فاليداتيون_رقم_ينفاليد": "spaceforge.test_cls.test_parameter_type_validation_number_invalid",
+    "سباسيفورج_تيست_كلس_تيست_باراميتير_نوع_فاليداتيون_نص": "spaceforge.test_cls.test_parameter_type_validation_string",
+    "سباسيفورج_تيست_كلس_تيست_ينسور_فاريابليس_هاف_يثير_قيمة_ور_قيمة_فروم_باراميتير": "spaceforge.test_cls.test_ensure_variables_have_either_value_or_value_from_parameter",
+    "سباسيفورج_تيست_كلس_تيست_ينسور_وبتيونال_باراميتيرس_ريكوير_افتراضي_قيم": "spaceforge.test_cls.test_ensure_optional_parameters_require_default_values",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور": "spaceforge.generator.PluginGenerator",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_اكتب_يامل": "spaceforge.generator.PluginGenerator.write_yaml",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جلب_افيلابل_هوكس": "spaceforge.generator.PluginGenerator.get_available_hooks",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جلب_بلوجين_باراميتيرس": "spaceforge.generator.PluginGenerator.get_plugin_parameters",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جلب_بلوجين_بوليسيس": "spaceforge.generator.PluginGenerator.get_plugin_policies",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جلب_بلوجين_بيناريس": "spaceforge.generator.PluginGenerator.get_plugin_binaries",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جلب_بلوجين_كونتيكستس": "spaceforge.generator.PluginGenerator.get_plugin_contexts",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جلب_بلوجين_ميتاداتا": "spaceforge.generator.PluginGenerator.get_plugin_metadata",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جلب_بلوجين_ويبهوكس": "spaceforge.generator.PluginGenerator.get_plugin_webhooks",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جينيرات": "spaceforge.generator.PluginGenerator.generate",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_جينيرات_مانيفيست": "spaceforge.generator.PluginGenerator.generate_manifest",
+    "سباسيفورج_جينيراتور_بلوجين_جينيراتور_حمّل_بلوجين": "spaceforge.generator.PluginGenerator.load_plugin",
+    "سباسيفورج_رونير_بلوجين_رونير": "spaceforge.runner.PluginRunner",
+    "سباسيفورج_رونير_بلوجين_رونير_حمّل_بلوجين": "spaceforge.runner.PluginRunner.load_plugin",
+    "سباسيفورج_رونير_بلوجين_رونير_شغّل_هوك": "spaceforge.runner.PluginRunner.run_hook",
+    "سباسيفورج_كلس_باراميتير": "spaceforge.cls.Parameter",
+    "سباسيفورج_كلس_بلوجين_مانيفيست": "spaceforge.cls.PluginManifest",
+    "سباسيفورج_كلس_بوليسي": "spaceforge.cls.Policy",
+    "سباسيفورج_كلس_بيناري": "spaceforge.cls.Binary",
+    "سباسيفورج_كلس_فاريابل": "spaceforge.cls.Variable",
+    "سباسيفورج_كلس_كونتيكست": "spaceforge.cls.Context",
+    "سباسيفورج_كلس_ماونتيد_ملف": "spaceforge.cls.MountedFile",
+    "سباسيفورج_كلس_ويبهوك": "spaceforge.cls.Webhook",
+}
+
+SPACEFORGE_CONSTS = {
+    "سباسيفورج_جينيراتور_TYPE_تشيكينج": "spaceforge.generator.TYPE_CHECKING",
+}
+
+IMPORT_MODULES = ['spaceforge', 'spaceforge.cls', 'spaceforge.generator', 'spaceforge.plugin', 'spaceforge.runner', 'spaceforge.test_cls', 'spaceforge.test_generator', 'spaceforge.test_generator_binaries', 'spaceforge.test_generator_core', 'spaceforge.test_generator_hooks', 'spaceforge.test_generator_parameters', 'spaceforge.test_plugin', 'spaceforge.test_plugin_file_operations', 'spaceforge.test_plugin_hooks', 'spaceforge.test_plugin_inheritance', 'spaceforge.test_runner', 'spaceforge.test_runner_cli', 'spaceforge.test_runner_core', 'spaceforge.test_runner_execution']
+IMPORT_CHECK = r"(?<![\w.])(?:spaceforge)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+SPACEFORGE_HELP = [
+    "# spaceforge - مكتبة spaceforge للغة APL",
+]
+
+_SPACEFORGE_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _spaceforge_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in SPACEFORGE_CONSTS:
+        return SPACEFORGE_CONSTS[word]
+    if word in SPACEFORGE_FUNCS:
+        return SPACEFORGE_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def SPACEFORGE_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _SPACEFORGE_TOKEN.sub(_spaceforge_replace, text)
