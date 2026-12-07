@@ -2,7 +2,7 @@
   "name": "spaceforge",
   "package": "spaceforge",
   "version": "1.0.0",
-  "title": "مكتبة spaceforge — مكتبة spaceforge للغة APL للغة APL",
+  "title": "مكتبة spaceforge للغة APL",
   "description": "مكتبة spaceforge للغة APL. كلمات عربية للغة APL تلف حزمة spaceforge.",
   "entry": "spaceforge_funcs.py",
   "license": "PSF-2.0",
